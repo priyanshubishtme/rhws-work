@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo library · RWHS</title>
+<link rel="icon" href="/mark.svg"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css"><script defer src="/zip.js"></script><script defer src="/client.js"></script>
+</head>
+<body>
+<header><div class="shell bar">
+<a class="brand" href="/"><img src="/mark.svg" width="39" height="39" alt="">RWHS</a>
+<nav aria-label="Primary"><a id="galleryNav" href="#gallery"><i data-icon="images"></i>Photos</a><a id="siteNav" href="#sites"><i data-icon="map-pin"></i>Sites</a><a id="downloadNav" href="#downloads"><i data-icon="folder-down"></i>Downloads</a></nav>
+<div class="org"><div><strong>Hindustan Zinc Ltd.</strong><small>RAM Project</small></div><span>HZ</span></div>
+</div></header>
+<main class="shell">
+<section id="gallery">
+<div class="title"><div><h1>Photo library</h1><p id="stats" class="muted" aria-live="polite">Loading field records…</p></div>
+<a class="primary" href="#downloads"><i data-icon="download"></i><span>Download files</span></a></div>
+<div id="filters">
+<label class="control search"><i data-icon="search"></i><input type="search" id="search" autocomplete="off" aria-label="Search sites or record IDs" placeholder="Search by site or record ID"><kbd>/</kbd></label>
+<label class="control"><i data-icon="layers"></i><select id="block" aria-label="Block"><option value="">All blocks</option></select><i data-icon="chevron-down"></i></label>
+<label class="control"><i data-icon="map-pin"></i><select id="site" aria-label="Site"><option value="">All sites</option></select><i data-icon="chevron-down"></i></label>
+<label class="control"><i data-icon="clipboard-list"></i><select id="activity" aria-label="Activity"><option value="">All activities</option></select><i data-icon="chevron-down"></i></label>
+<label class="control"><i data-icon="calendar-days"></i><select id="day" aria-label="Date"><option value="">All dates</option></select><i data-icon="chevron-down"></i></label>
+</div>
+<div class="tools">
+<div class="results"><strong id="count" aria-live="polite"></strong><button id="clear" hidden>Clear filters</button><button id="filtered" hidden><i data-icon="download"></i>Download results</button></div>
+<div class="toolsRight">
+<label class="sort"><i data-icon="arrow-up-down"></i><select id="sort" aria-label="Sort photos"><option value="mix">Site overview</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="site">Site A–Z</option><option value="id">Record ID</option></select><i data-icon="chevron-down"></i></label>
+<div class="toggle"><button aria-label="Grid view" id="grid" aria-pressed="true"><i data-icon="layout-grid"></i></button><button aria-label="List view" id="list" aria-pressed="false"><i data-icon="list"></i></button></div></div>
+</div>
+<div id="photos"></div><div id="pages" aria-label="Pagination"></div>
+</section>
+<section id="downloads" hidden>
+<div class="title"><div><h1>Downloads</h1><p class="muted">Keep this page open while your browser builds the ZIP.</p></div><a href="#sites" class="secondary"><i data-icon="map-pin"></i>Download by site</a></div>
+<div id="files"></div>
+</section>
+<section id="sites" hidden>
+<div class="title"><div><h1>Sites</h1><p class="muted" id="siteCount"></p></div></div>
+<div class="sitefilters"><label class="control search"><i data-icon="search"></i><input type="search" id="siteSearch" placeholder="Search sites" aria-label="Search sites"></label><label class="control"><i data-icon="layers"></i><select id="siteBlock" aria-label="Filter sites by block"></select><i data-icon="chevron-down"></i></label></div>
+<div id="locations"></div>
+</section>
+<section id="error" role="alert" hidden><p>Could not load the delivery.</p><button class="secondary" id="retry">Try again</button></section>
+</main>
+<dialog id="detail" aria-labelledby="siteName">
+<div class="modal">
+<div class="viewer"><div id="canvas"><img id="full" alt=""><button class="secondary" id="retryFull" hidden>Retry photo</button></div>
+<button id="prev" aria-label="Previous photo"><i data-icon="chevron-left"></i></button><button id="next" aria-label="Next photo"><i data-icon="chevron-right"></i></button>
+<button id="rotate" aria-label="Rotate preview" title="Rotate preview"><i data-icon="rotate-cw"></i></button>
+<button id="zoom" aria-label="Zoom in"><i data-icon="zoom-in"></i></button></div>
+<div class="info"><div class="row"><span id="record"></span><button id="close" aria-label="Close"><i data-icon="x"></i></button></div>
+<h2 id="siteName"></h2><p id="work"></p><dl id="fields"></dl><p id="note" hidden></p>
+<a class="primary" id="save"><i data-icon="download"></i>Download photo</a></div></div>
+</dialog>
+<aside id="job" role="status" hidden><div class="row"><strong id="jobName"></strong><button id="stop" aria-label="Cancel or dismiss"><i data-icon="x"></i></button></div><p id="jobStatus"></p><progress id="progress"></progress></aside>
+</body></html>
