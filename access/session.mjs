@@ -33,3 +33,8 @@ export async function readRole(request,env,now=Date.now()){
   const cookie=(request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(s=>s.startsWith(name+'='));
   if(!cookie)return null;
   const match=/^(full|preview)\.(\d{13})\.([a-f0-9-]{36})\.([0-9a-f]{64})$/.exec(cookie.slice(name.length+1));
+  if(!match||Number(match[2])<=now)return null;
+  const [,role,expires,nonce,mac]=match;
+  const bytes=Uint8Array.from(mac.match(/../g),pair=>parseInt(pair,16));
+  const ok=await crypto.subtle.verify('HMAC',await key(env,role),bytes,enc.encode([role,expires,nonce].join('.')));
+  return ok?role:null;
