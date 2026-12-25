@@ -8,3 +8,8 @@ function project({id,block,site,activity,time}){
 }
 function shell(html,role){
   const preview=role==='preview';
+  const toolbar='<div class="accessBox"><span>'+(preview?'Preview only':'Full access')+
+    '</span><button type="button" class="secondary" id="signout">Sign out</button></div>';
+  let out=html.replace('<body>','<body data-role="'+role+'">')
+    .replace('<link rel="stylesheet" href="/style.css">','$&<link rel="stylesheet" href="/access.css"><script defer src="/session.js"></script>')
+    .replace(/<div class="org">.*?<\/span><\/div>/,toolbar);
