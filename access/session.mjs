@@ -18,3 +18,8 @@ export async function identify(input,env){
   return equal(given,full)?'full':equal(given,preview)?'preview':null;
 }
 async function key(env,role){
+  const pass=role==='full'?env.PORTAL_PASSWORD:env.PREVIEW_PASSWORD;
+  return crypto.subtle.importKey('raw',enc.encode(JSON.stringify([env.SESSION_KEY,role,pass])),
+    {name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+}
+const attributes='; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=';
