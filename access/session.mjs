@@ -38,3 +38,4 @@ export async function readRole(request,env,now=Date.now()){
   const bytes=Uint8Array.from(mac.match(/../g),pair=>parseInt(pair,16));
   const ok=await crypto.subtle.verify('HMAC',await key(env,role),bytes,enc.encode([role,expires,nonce].join('.')));
   return ok?role:null;
+}
