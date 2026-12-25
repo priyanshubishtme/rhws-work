@@ -8,3 +8,8 @@ export function renderPath(path){
   return thumb.test(path)||original.test(path)||['/delivery.json','/layout.json','/report.xlsx'].includes(path);
 }
 export function allowed(role,path){
+  if(common.has(path))return true;
+  if(role!=='preview'&&role!=='full')return false;
+  if(shared.has(path)||thumb.test(path))return true;
+  if(role==='preview')return preview.has(path);
+  return full.has(path)||original.test(path);
