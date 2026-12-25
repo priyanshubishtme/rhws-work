@@ -56,6 +56,16 @@ function shell(html,role){
   if(!out.includes('id="signout"')||!out.includes('session.js'))throw Error('Missing access controls');
   return out;
 }
+function bundledShell(html,icons){
+  const out=html.replace(/<script defer src="\/(?:session|zip|revisions|replace)\.js"><\/script>/g,'')
+    .replace('<link rel="stylesheet" href="/access.css">','');
+  const symbols=icons.trim().replace('<svg ','<svg class="iconDefs" aria-hidden="true" ')
+    .replaceAll('<symbol id="','<symbol id="icon-');
+  return out.replace(/(<body[^>]*>)/,(_,body)=>body+symbols);
+}
+function localIcons(source){
+  return source.replaceAll('/icons.svg#','#icon-');
+}
 async function prepare(dest){
   const read=file=>fs.readFile(path.join(dest,file),'utf8');
   const write=(file,value)=>fs.writeFile(path.join(dest,file),value);
@@ -73,22 +83,32 @@ async function prepare(dest){
   const thumbs=new Set(await fs.readdir(path.join(dest,'thumb')));
   if(rows.some(p=>!thumbs.has(p.id+'.webp')))throw Error('Missing existing preview');
   const html=await read('index.html');
-  await write('viewer.tpl',shell(html,'preview'));
+  const icons=await read('icons.svg');
+  await write('viewer.tpl',bundledShell(shell(html,'preview'),icons));
   const editor=await fs.readFile(path.join(__dirname,'editor.tpl'),'utf8');
-  await write('owner.tpl',replaceOnce(shell(html,'full'),'</body>',editor+'</body>'));
+  await write('owner.tpl',bundledShell(replaceOnce(shell(html,'full'),'</body>',editor+'</body>'),icons));
   const runtime=await require('./sheets.cjs').sheets(dest,photos);
   const {client,sw}=ownerScripts(await read('client.js'),await read('sw.js'));
-  await write('cf-client.js',runtime+client);
+  const source=file=>fs.readFile(path.join(__dirname,'..',file),'utf8');
+  const session=await source('access/session.js');
+  const zip=await source('public/zip.js');
+  const revisions=await source('access/revisions.js');
+  const replace=await source('access/replace.js');
+  const join=(...parts)=>localIcons(parts.join('\n;\n'));
+  await write('cf-client.js',join(zip,revisions,session,runtime,client,replace));
   let viewer=await fs.readFile(path.join(__dirname,'view.js'),'utf8');
   viewer=replaceOnce(viewer,viewer.slice(viewer.indexOf('function image(p){'),viewer.indexOf('function options(')),
     'function image(p){return sheetTile(p)}\n');
-  await write('view.js',runtime+viewer);
+  await write('view.js',join(session,runtime,viewer));
+  await write('style.css',(await source('public/style.css'))+'\n'+(await source('access/access.css'))+
+    '\n.iconDefs{position:absolute;width:0;height:0;overflow:hidden}\n');
   await write('cf-sw.js',sw);
   await write('records.json',JSON.stringify(photos.map(p=>p.id)));
   await write('preview.json',JSON.stringify(rows));
   for(const file of ['signin.tpl','signin.js','session.js','access.css','revisions.js','replace.js']){
     await fs.copyFile(path.join(__dirname,file),path.join(dest,file));
   }
+  await write('signin.tpl',(await source('access/signin.tpl')).replace('<link rel="stylesheet" href="/access.css">',''));
   console.log('Prepared',rows.length,'existing previews');
 }
 if(require.main===module)prepare(path.resolve(process.env.BUILD_DIR||'dist')).catch(e=>{console.error(e);process.exitCode=1});
