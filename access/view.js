@@ -168,3 +168,8 @@ async function init(){
   for(const [k,group]of groupsByBlock.entries()){
     group.forEach((s,i)=>s.photos.forEach((p,j)=>{p.rank=j*sites.length*blocks.length+i*blocks.length+k}));
   }
+  options('block',blocks,'All blocks');options('siteBlock',blocks,'All blocks');
+  $('stats').textContent=blocks.length+' blocks  ·  '+sites.length+' sites  ·  '+values(photos,'activity').length+' activities';
+  $('photos').className='grid';update();showSites();route();
+}
+init().catch(()=>{$('error').hidden=false;$('stats').textContent='Previews unavailable'});
