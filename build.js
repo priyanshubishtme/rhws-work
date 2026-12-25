@@ -77,6 +77,7 @@ async function build(){
   if(catalog.photos.some(p=>!p.asset))throw Error('Unindexed photos');
   await fs.writeFile(path.join(dest,'layout.json'),JSON.stringify(entries));
   await fs.writeFile(path.join(dest,'delivery.json'),JSON.stringify({...catalog,photos:catalog.photos.map(({offset,...rest})=>rest)}));
+  await require('./access/prepare.cjs').prepare(dest);
   console.log('Prepared',catalog.photos.length,'photos at',dest);
 }
 if(require.main===module)build().catch(e=>{console.error(e);process.exitCode=1});
