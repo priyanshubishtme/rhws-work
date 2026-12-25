@@ -23,3 +23,8 @@ test('role signatures bind access level, password and expiry',async()=>{
   const {identify,readRole,issue,configured}=await import('../access/session.mjs');
   assert.equal(await identify(env.PREVIEW_PASSWORD,env),'preview');
   assert.equal(await identify(env.PORTAL_PASSWORD,env),'full');
+  assert.equal(await identify('wrong',env),null);
+  assert.ok(!configured({...env,PREVIEW_PASSWORD:env.PORTAL_PASSWORD}));
+  const start=Date.now();
+  const cookie=(await issue(env,'preview',start)).split(';')[0];
+  assert.equal(await readRole(request(cookie),env,start+1799000),'preview');
