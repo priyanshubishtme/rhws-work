@@ -93,3 +93,8 @@ function showSites(){
     text.append(node('h3',null,title(s.site)),node('p','muted',s.block+' · '+s.photos.length+' photos'));
     button.append(image(s.photos[0]),text);
     button.onclick=()=>{
+      reset();$('block').value=s.block;
+      options('site',[s.site],'All sites',title);$('site').value=s.site;
+      update();location.hash='gallery';
+    };
+    locationCard.append(button);host.append(locationCard);
