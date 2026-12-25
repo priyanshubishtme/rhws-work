@@ -8,3 +8,8 @@ reveal.onclick=()=>{
   field.type=show?'text':'password';
   reveal.textContent=show?'Hide':'Show';
 };
+document.getElementById('access').onsubmit=async event=>{
+  event.preventDefault();
+  submit.disabled=true;notice.textContent='';
+  try{
+    const result=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'text/plain'},body:field.value,redirect:'error'});
