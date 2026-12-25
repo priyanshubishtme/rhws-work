@@ -53,3 +53,8 @@ function update(){
   rows=activity.filter(match('day')).filter(p=>id?Number(p.id.slice(3))===Number(id):p.key.includes(q));
   const oldest=(a,b)=>(a.time||'').localeCompare(b.time||'')||a.id.localeCompare(b.id);
   const order={old:oldest,new:(a,b)=>oldest(b,a),site:(a,b)=>a.site.localeCompare(b.site)||oldest(a,b),
+    id:(a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}),mix:(a,b)=>a.rank-b.rank};
+  rows.sort(order[$('sort').value]);
+  $('count').textContent=count(rows.length)+(rows.length===1?' photo':' photos');
+  $('clear').hidden=!q&&!['block','site','activity','day'].some(k=>$(k).value);
+  draw(0);
