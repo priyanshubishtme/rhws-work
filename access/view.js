@@ -123,3 +123,8 @@ function route(){
   $(site?'galleryNav':'siteNav').removeAttribute('aria-current');
   document.title=(site?'Sites':'Photo library')+' · Preview';
   scrollTo(0,0);
+}
+$('rotate').onclick=()=>{turns=(turns+1)%4;$('full').className='r'+turns};
+$('prev').onclick=()=>view(current-1);$('next').onclick=()=>view(current+1);
+$('retryFull').onclick=()=>view(current);$('close').onclick=()=>$('detail').close();
+$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};
