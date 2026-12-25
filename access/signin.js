@@ -18,3 +18,8 @@ document.getElementById('access').onsubmit=async event=>{
       notice.textContent=result.status===401?'Incorrect password. Please try again.':'Sign-in unavailable. Please try again.';
       field.focus();return;
     }
+    if('BroadcastChannel' in window)new BroadcastChannel('rwhs-access').postMessage('changed');
+    location.replace('/');
+  }catch{notice.textContent='Could not connect. Check your connection.'}
+  finally{submit.disabled=false}
+};
