@@ -33,3 +33,4 @@
     if(document.querySelector('#job:not([hidden]) progress:not([hidden])'))active();
     else if(Date.now()-last>=1800000)refresh();
   },15000);
+})();
