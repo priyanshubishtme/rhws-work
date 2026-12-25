@@ -13,3 +13,8 @@ function equal(a,b){
   for(let i=0;i<64;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
   return diff===0;
 }
+export async function identify(input,env){
+  const [given,full,preview]=await Promise.all([input,env.PORTAL_PASSWORD,env.PREVIEW_PASSWORD].map(digest));
+  return equal(given,full)?'full':equal(given,preview)?'preview':null;
+}
+async function key(env,role){
