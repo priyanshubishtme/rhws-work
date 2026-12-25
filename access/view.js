@@ -28,3 +28,8 @@ for(const action of ['contextmenu','dragstart']){
   });
 }
 function image(p){
+  const img=node('img');img.src=src(p);img.alt=title(p.site)+' · '+p.activity;
+  img.draggable=false;img.loading='lazy';return img;
+}
+function options(id,choices,label,show=x=>x){
+  const field=$(id),old=field.value;
