@@ -28,3 +28,8 @@ export async function issue(env,role,now=Date.now()){
   const payload=role+'.'+(now+ttl*1000)+'.'+crypto.randomUUID();
   const signature=await crypto.subtle.sign('HMAC',await key(env,role),enc.encode(payload));
   return name+'='+payload+'.'+hex(signature)+attributes+ttl;
+}
+export async function readRole(request,env,now=Date.now()){
+  const cookie=(request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).find(s=>s.startsWith(name+'='));
+  if(!cookie)return null;
+  const match=/^(full|preview)\.(\d{13})\.([a-f0-9-]{36})\.([0-9a-f]{64})$/.exec(cookie.slice(name.length+1));
