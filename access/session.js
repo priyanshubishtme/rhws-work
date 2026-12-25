@@ -23,3 +23,8 @@
     try{
       const response=await fetch('/auth/refresh',{method:'POST'});
       if(!response.ok||await response.text()!==document.body.dataset.role){refresh();return}
+      renewed=now;
+    }catch{/* Retry on the next interaction. */}
+    finally{pending=false}
+  }
+  for(const type of ['pointerdown','keydown','scroll'])window.addEventListener(type,active,{passive:true});
