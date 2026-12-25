@@ -153,3 +153,8 @@ async function init(){
   const response=await fetch('/preview.json');
   if(response.status===401||response.status===403){location.replace('/');return}
   if(!response.ok)throw Error('Unavailable');
+  photos=await response.json();
+  const groups=new Map();
+  for(const p of photos){
+    p.day=p.time?.slice(0,10);
+    p.key=[p.id,p.block,p.site,title(p.site),p.activity].join(' ').toLowerCase();
