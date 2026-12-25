@@ -5,6 +5,10 @@
   "compatibility_date": "2026-02-10",
   "workers_dev": true,
   "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{"name": "PHOTO_STORE", "class_name": "PhotoStore"}]
+  },
+  "migrations": [{"tag": "photos-v1", "new_sqlite_classes": ["PhotoStore"]}],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
