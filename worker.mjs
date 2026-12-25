@@ -1,32 +1,66 @@
-// Static assets must always run through this gate, including original photos.
+import {configured,identify,issue,readRole,clearCookie} from './access/session.mjs';
+import {allowed,renderPath} from './access/policy.mjs';
+
+const security={
+  'Cache-Control':'private, no-store',
+  'X-Content-Type-Options':'nosniff',
+  'X-Robots-Tag':'noindex, nofollow',
+  'Referrer-Policy':'no-referrer',
+  'Content-Security-Policy':"default-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
+};
+const send=(status,body=null,headers={})=>new Response(body,{status,headers:{...security,...headers}});
+async function asset(env,url,path,method,headers={}){
+  const file=await env.ASSETS.fetch(new Request(new URL(path,url.origin),{method}));
+  if(file.status!==200)return send(404);
+  const h=new Headers(file.headers);
+  for(const [k,v]of Object.entries({...security,...headers}))h.set(k,v);
+  return new Response(file.body,{headers:h});
+}
+async function smallBody(request){
+  const n=Number(request.headers.get('content-length'));
+  if(n<1||n>512||!Number.isInteger(n))return '';
+  return request.text();
+}
+async function render(request,env,url){
+  // Preserve the existing Render protocol, which only accepts the original full password.
+  const headers={'Access-Control-Allow-Origin':env.FRONTEND_ORIGIN,'Vary':'Origin'};
+  const given=await smallBody(request);
+  const hash=s=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  const [a,b]=await Promise.all([hash(given),hash('Basic '+btoa('client:'+env.PORTAL_PASSWORD))]);
+  if(!crypto.subtle.timingSafeEqual(a,b))return send(401,null,headers);
+  return asset(env,url,url.pathname,'GET',headers);
+}
+async function auth(request,env,url){
+  if(request.headers.get('Origin')!==url.origin)return send(403);
+  if(url.pathname==='/auth/logout')return send(204,null,{'Set-Cookie':clearCookie});
+  let role;
+  if(url.pathname==='/auth/login'){
+    if(request.headers.get('content-type')!=='text/plain')return send(415);
+    role=await identify(await smallBody(request),env);
+  }else if(url.pathname==='/auth/refresh')role=await readRole(request,env);
+  else return send(404);
+  if(!role)return send(401,null,{'Set-Cookie':clearCookie});
+  return send(200,role,{'Set-Cookie':await issue(env,role)});
+}
 export default {
-  async fetch(request,env) {
-    if (!env.PORTAL_PASSWORD || env.PORTAL_PASSWORD.length < 16)
-      return new Response('Delivery access is not configured.',{status:503});
-    const hash = text => crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  async fetch(request,env){
+    if(!configured(env))return send(503,'Access is not configured.');
     const url=new URL(request.url);
-    const remote=request.method==='POST' && !!env.FRONTEND_ORIGIN &&
-      request.headers.get('Origin')===env.FRONTEND_ORIGIN &&
-      /^\/(thumb\/REC\d+\.webp|media\/REC\d+\.(jpg|png|webp)|delivery\.json|layout\.json|report\.xlsx)$/.test(url.pathname);
-    const cors=remote?{'Access-Control-Allow-Origin':env.FRONTEND_ORIGIN,'Vary':'Origin'}:{};
-    if(remote&&(!request.headers.get('content-length')||Number(request.headers.get('content-length'))>256))
-      return new Response('Invalid request',{status:400});
-    const given = remote?await request.text():request.headers.get('Authorization') || '';
-    const expected = 'Basic '+btoa('client:'+env.PORTAL_PASSWORD);
-    const [a,b]=await Promise.all([hash(given),hash(expected)]);
-    if(!crypto.subtle.timingSafeEqual(a,b))
-      return new Response('Sign in to access this photo library.',{status:401,headers:{
-        ...cors,...(remote?{}:{'WWW-Authenticate':'Basic realm="RWHS"'}),'Cache-Control':'no-store'
-      }});
-    if(!remote&&!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
-    const response=await env.ASSETS.fetch(new Request(url,{method:remote?'GET':request.method}));
-    const headers=new Headers(response.headers);
-    for(const [key,v]of Object.entries(cors))headers.set(key,v);
-    headers.set('Cache-Control',url.pathname.startsWith('/thumb/')?'private, max-age=1800':'private, no-cache');
-    headers.set('X-Content-Type-Options','nosniff');
-    headers.set('Referrer-Policy','no-referrer');
-    headers.set('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'");
-    return new Response(response.body,{headers,status:response.status});
+    const path=url.pathname;
+    if(request.method==='POST'){
+      if(path.startsWith('/auth/'))return auth(request,env,url);
+      if(env.FRONTEND_ORIGIN&&request.headers.get('Origin')===env.FRONTEND_ORIGIN&&renderPath(path))
+        return render(request,env,url);
+      return send(403);
+    }
+    if(!['GET','HEAD'].includes(request.method))return send(405);
+    const role=await readRole(request,env);
+    if(path==='/'){
+      const page=role==='full'?'owner':role==='preview'?'viewer':'signin';
+      return asset(env,url,'/'+page+'.tpl',request.method,{'Content-Type':'text/html; charset=utf-8'});
+    }
+    if(!allowed(role,path))return send(role?403:401);
+    return asset(env,url,path,request.method);
   }
 };
 
