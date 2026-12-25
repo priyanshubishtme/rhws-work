@@ -33,3 +33,8 @@ test('role signatures bind access level, password and expiry',async()=>{
   assert.equal(await readRole(request(cookie),{...env,PREVIEW_PASSWORD:crypto.randomUUID()}),null);
 });
 test('login is same-origin only and cookies are private',async()=>{
+  const worker=(await import('../worker.mjs')).default;
+  const login=origin=>worker.fetch(new Request(url+'/auth/login',{method:'POST',body:env.PORTAL_PASSWORD,
+    headers:{Origin:origin,'Content-Type':'text/plain','Content-Length':String(env.PORTAL_PASSWORD.length)}}),env);
+  assert.equal((await login('https://example.org')).status,403);
+  const result=await login(url);
