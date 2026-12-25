@@ -23,3 +23,8 @@ let photos=[],sites=[],rows=[],page=0,current=0,turns=0;
 const limit=24;
 
 for(const action of ['contextmenu','dragstart']){
+  document.addEventListener(action,event=>{
+    if(event.target.closest('img,.card,.browse,#canvas'))event.preventDefault();
+  });
+}
+function image(p){
