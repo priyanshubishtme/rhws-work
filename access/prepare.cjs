@@ -23,3 +23,8 @@ function shell(html,role){
       .replace(/<a class="primary" id="save".*?<\/a>/,'')
       .replace(/<aside id="job".*?<\/aside>/,'');
     if(/download|zip\.js|client\.js/i.test(out))throw Error('Unexpected download UI');
+  }
+  if(!out.includes('id="signout"')||!out.includes('session.js'))throw Error('Missing access controls');
+  return out;
+}
+async function prepare(dest){
