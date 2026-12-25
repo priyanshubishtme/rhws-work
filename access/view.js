@@ -8,3 +8,8 @@ const node=(tag,style,text)=>{
 };
 function icon(name){
   const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
+  use.setAttribute('href','/icons.svg#'+name);svg.setAttribute('aria-hidden','true');
+  svg.append(use);return svg;
+}
+for(const i of document.querySelectorAll('[data-icon]'))i.replaceWith(icon(i.dataset.icon));
