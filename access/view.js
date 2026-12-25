@@ -18,7 +18,7 @@ const title=s=>s.replace(/_/g,' ').replace(/\s+/g,' ').replace(/\s*,\s*/g,', ').
 const date=t=>t?new Date(t.slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No date';
 const values=(rows,key)=>[...new Set(rows.map(p=>p[key]).filter(Boolean))].sort();
 const count=n=>n.toLocaleString('en-US');
-const src=p=>'/thumb/'+p.id+'.webp';
+const src=p=>'/thumb/'+p.id+(p.revision?'~'+p.revision+'.jpg':'.webp');
 let photos=[],sites=[],rows=[],page=0,current=0,turns=0;
 const limit=24;
 
@@ -154,8 +154,12 @@ async function init(){
   if(response.status===401||response.status===403){location.replace('/');return}
   if(!response.ok)throw Error('Unavailable');
   photos=await response.json();
+  const latest=await fetch('/previews.json');
+  if(!latest.ok)throw Error('Cannot load current previews');
+  const revisions=new Map((await latest.json()).map(item=>[item.id,item.revision]));
   const groups=new Map();
   for(const p of photos){
+    p.revision=revisions.get(p.id);
     p.day=p.time?.slice(0,10);
     p.key=[p.id,p.block,p.site,title(p.site),p.activity].join(' ').toLowerCase();
     const key=p.block+'/'+p.site;
