@@ -68,3 +68,8 @@ function draw(n){
     const card=node('article','card'),open=node('button','open'),frame=node('div','frame');
     const badge=node('span','badge',p.block),body=node('div','body');
     const foot=node('div','foot'),time=node('span','when');
+    badge.dataset.block=p.block;frame.append(image(p));
+    time.append(icon('calendar-days'),date(p.time));foot.append(time,node('span','id',p.id));
+    body.append(node('h3',null,title(p.site)),node('p','activity',p.activity.replaceAll('_',' ')),foot);
+    open.append(frame,badge,body);open.onclick=()=>view(start+i);
+    card.append(open);host.append(card);
