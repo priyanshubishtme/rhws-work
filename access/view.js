@@ -133,3 +133,8 @@ window.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft')view(current-1);
     if(e.key==='ArrowRight')view(current+1);
   }else if(e.key==='/'&&!['INPUT','SELECT'].includes(e.target.tagName)){
+    e.preventDefault();$($('gallery').hidden?'siteSearch':'search').focus();
+  }
+});
+for(const k of ['block','site','activity','day','sort'])$(k).onchange=()=>{
+  const keys=['block','site','activity','day'];
