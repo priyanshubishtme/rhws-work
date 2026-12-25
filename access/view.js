@@ -43,3 +43,8 @@ function reset(){
 function update(){
   const match=k=>p=>!$(k).value||p[k]===$(k).value;
   const block=photos.filter(match('block'));
+  options('site',values(block,'site'),'All sites',title);
+  const site=block.filter(match('site'));
+  options('activity',values(site,'activity'),'All activities',title);
+  const activity=site.filter(match('activity'));
+  options('day',values(activity,'day'),'All dates',date);
