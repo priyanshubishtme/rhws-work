@@ -118,3 +118,8 @@ function view(i){
 }
 function route(){
   const site=location.hash==='#sites';
+  $('gallery').hidden=site;$('sites').hidden=!site;
+  $(site?'siteNav':'galleryNav').setAttribute('aria-current','page');
+  $(site?'galleryNav':'siteNav').removeAttribute('aria-current');
+  document.title=(site?'Sites':'Photo library')+' · Preview';
+  scrollTo(0,0);
