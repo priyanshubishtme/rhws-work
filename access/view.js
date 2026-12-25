@@ -58,3 +58,8 @@ function update(){
   $('count').textContent=count(rows.length)+(rows.length===1?' photo':' photos');
   $('clear').hidden=!q&&!['block','site','activity','day'].some(k=>$(k).value);
   draw(0);
+}
+function draw(n){
+  page=n;
+  const host=$('photos'),pages=$('pages'),start=page*limit,last=Math.ceil(rows.length/limit);
+  host.replaceChildren();pages.replaceChildren();
