@@ -13,3 +13,8 @@ function icon(name){
   svg.append(use);return svg;
 }
 for(const i of document.querySelectorAll('[data-icon]'))i.replaceWith(icon(i.dataset.icon));
+const title=s=>s.replace(/_/g,' ').replace(/\s+/g,' ').replace(/\s*,\s*/g,', ').trim().toLowerCase()
+  .replace(/\b\w/g,l=>l.toUpperCase()).replace(/\b(Rwhs|Gwp|Phc|Sh)\b/g,l=>l.toUpperCase());
+const date=t=>t?new Date(t.slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No date';
+const values=(rows,key)=>[...new Set(rows.map(p=>p[key]).filter(Boolean))].sort();
+const count=n=>n.toLocaleString('en-US');
