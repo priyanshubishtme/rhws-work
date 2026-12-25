@@ -20,14 +20,21 @@ The local preview listens on loopback port 3010 without authentication. Use a fr
 
 ## Cloudflare Worker
 
-The Worker serves the private assets. Every asset request runs through the Worker first. Keep run_worker_first enabled. The shared Basic login uses username client and a random ASCII password of at least 16 characters. Keep the PORTAL_PASSWORD secret in a private JSON object outside Git. When hosting the frontend on Render, also set FRONTEND_ORIGIN to the exact HTTPS Render origin with no trailing slash. Use one production secret file containing both keys and keep .dev.vars for local testing only.
+Every asset request passes through the Worker. Keep run_worker_first enabled. The Cloudflare library has one password field. Store these settings in a private JSON file outside Git.
+
+- PORTAL_PASSWORD gives full gallery and file access. It also remains the Render frontend password.
+- PREVIEW_PASSWORD gives access to the photo and site lists and existing WebP previews. The Worker denies original media, the full catalogue, ZIP layout and workbook.
+- SESSION_KEY signs the session cookie. Generate it separately with at least 32 random bytes.
+- FRONTEND_ORIGIN is the exact HTTPS Render origin, without a trailing slash.
+
+Use distinct random ASCII passwords with at least 16 characters. Neither gallery password grants administrative access. Generate the Cloudflare pages with the main build or run `node access/prepare.cjs` after updating the access templates in an existing BUILD_DIR. Keep local secrets in ignored .dev.vars files.
 
 ```powershell
 npx wrangler login
 npx wrangler deploy --assets "$env:BUILD_DIR" --secrets-file "D:\private\secrets.json"
 ```
 
-Verify that unauthenticated requests return 401 for the homepage, report and media. Check the authenticated view and downloads before sharing the URL. Treat files on the user's device as private copies. A shared password provides the same access to the full report and all photos to every person who has it. Rotate the Worker secret to revoke that access.
+The public homepage shows the password form. Confirm signed-out file requests return 401 and preview requests for full files return 403. Sessions expire after about 30 minutes of inactivity. Sign out on shared devices. Rotating a role password invalidates that role's sessions. Rotating SESSION_KEY invalidates both. Viewers can still capture visible previews and read information printed on them. Browser controls discourage casual copying. There is no rate limit or additional watermark.
 
 ## Render static frontend
 
