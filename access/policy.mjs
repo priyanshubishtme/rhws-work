@@ -13,3 +13,4 @@ export function allowed(role,path){
   if(shared.has(path)||thumb.test(path))return true;
   if(role==='preview')return preview.has(path);
   return full.has(path)||original.test(path);
+}
