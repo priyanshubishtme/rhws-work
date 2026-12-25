@@ -53,3 +53,4 @@ async function prepare(dest){
   console.log('Prepared',rows.length,'existing previews');
 }
 if(require.main===module)prepare(path.resolve(process.env.BUILD_DIR||'dist')).catch(e=>{console.error(e);process.exitCode=1});
+module.exports={project,shell,prepare};
