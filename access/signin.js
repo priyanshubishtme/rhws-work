@@ -13,3 +13,8 @@ document.getElementById('access').onsubmit=async event=>{
   submit.disabled=true;notice.textContent='';
   try{
     const result=await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'text/plain'},body:field.value,redirect:'error'});
+    field.value='';
+    if(!result.ok){
+      notice.textContent=result.status===401?'Incorrect password. Please try again.':'Sign-in unavailable. Please try again.';
+      field.focus();return;
+    }
