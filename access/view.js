@@ -113,3 +113,8 @@ function view(i){
   const img=$('full');img.hidden=false;img.className='';img.draggable=false;
   img.alt=title(p.site);$('retryFull').hidden=true;
   img.onerror=()=>{img.hidden=true;$('retryFull').hidden=false};
+  img.src=src(p);
+  if(!$('detail').open)$('detail').showModal();
+}
+function route(){
+  const site=location.hash==='#sites';
