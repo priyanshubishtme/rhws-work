@@ -158,3 +158,8 @@ async function init(){
   for(const p of photos){
     p.day=p.time?.slice(0,10);
     p.key=[p.id,p.block,p.site,title(p.site),p.activity].join(' ').toLowerCase();
+    const key=p.block+'/'+p.site;
+    if(!groups.has(key))groups.set(key,{block:p.block,site:p.site,photos:[]});
+    groups.get(key).photos.push(p);
+  }
+  sites=[...groups.values()].sort((a,b)=>a.site.localeCompare(b.site));
