@@ -13,3 +13,8 @@
     }catch{out.disabled=false;alert('Sign out failed. Check your connection and retry.')}
   };
   let last=Date.now(),renewed=last,pending=false;
+  async function active(){
+    if(pending)return;
+    const now=Date.now();
+    if(now-last>=1800000){refresh();return}
+    last=now;
