@@ -28,3 +28,8 @@ test('role signatures bind access level, password and expiry',async()=>{
   const start=Date.now();
   const cookie=(await issue(env,'preview',start)).split(';')[0];
   assert.equal(await readRole(request(cookie),env,start+1799000),'preview');
+  assert.equal(await readRole(request(cookie),env,start+1800000),null);
+  assert.equal(await readRole(request(cookie.replace('preview','full')),env),null);
+  assert.equal(await readRole(request(cookie),{...env,PREVIEW_PASSWORD:crypto.randomUUID()}),null);
+});
+test('login is same-origin only and cookies are private',async()=>{
