@@ -20,6 +20,14 @@
 [data-role=preview] #full:not([hidden]){object-fit:contain}
 @media(max-width:700px){.accessBox{grid-column:2;grid-row:1;gap:6px}.accessBox span{padding:4px 8px;font-size:11px}.accessBox button{padding:0 9px;font-size:12px}.entry{padding:25px}}
 @media print{[data-role=preview] img{visibility:hidden}}
+.frame canvas{width:100%;height:100%;display:block;object-fit:cover}
+.browse canvas{width:68px;height:62px;border-radius:8px;object-fit:cover;flex:none}
+canvas.previewFailed{background:#e4ebf2}
+#shortlistView,#shortlistZip{margin:0 8px 14px 0;font-size:13px;padding:0 12px;height:34px}
+#shortlistView[aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+#loadOriginal,#shortlistPhoto{margin-bottom:8px;min-height:36px;flex:none}
+#save{margin-top:0}
+.previewFailed{opacity:.55}
 #replace{margin-top:9px;flex:none}
 #editor{width:min(560px,94vw);padding:clamp(16px,4vw,26px)}
 #editTitle{font-size:21px;letter-spacing:-.035em}

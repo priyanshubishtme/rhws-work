@@ -13,6 +13,18 @@ function replaceOnce(source,match,value){
 function ownerScripts(client,sw){
   client=replaceOnce(client,"img.src='/thumb/'+p.id+'.webp';",
     "img.src='/thumb/'+(p.revision?p.asset:p.id+'.webp');");
+  const thumbStart=client.indexOf('function thumbnail(p){');
+  const thumbEnd=client.indexOf('function card(',thumbStart);
+  if(thumbStart<0||thumbEnd<0)throw Error('Missing thumbnail function');
+  client=client.slice(0,thumbStart)+'function thumbnail(p){return sheetTile(p)}\n'+client.slice(thumbEnd);
+  client=replaceOnce(client,"['Delivery',p.changed===null?null:p.changed?'Edited':'Unchanged']","[null,null]");
+  client=replaceOnce(client,"img.alt=p.activity+' · '+title(p.site);img.src=$('save').href;",
+    "delete img.dataset.original;if($('loadOriginal'))$('loadOriginal').textContent='Load full resolution';img.alt=p.activity+' · '+title(p.site);img.src=photoPreview(p);");
+  client=replaceOnce(client,"function zoom(on){","function zoom(on){\n  if(on)loadOriginal();");
+  client=replaceOnce(client,"if(!$('detail').open)$('detail').showModal();",
+    "markShortlist();if(!$('detail').open)$('detail').showModal();");
+  client=replaceOnce(client,"filtered.sort(sorts[$('sort').value]);",
+    "if(shortlistOnly)filtered=filtered.filter(p=>shortlisted.has(p.id));\n  filtered.sort(sorts[$('sort').value]);");
   client=replaceOnce(client,"photos=catalog.photos;","await RWChanges.apply(catalog);photos=catalog.photos;");
   client=replaceOnce(client,"RWZip.plan(await loadJSON('/layout.json'),rows)",
     "RWChanges.plan(await loadJSON('/layout.json'),await RWChanges.selection(rows))");
@@ -64,12 +76,17 @@ async function prepare(dest){
   await write('viewer.tpl',shell(html,'preview'));
   const editor=await fs.readFile(path.join(__dirname,'editor.tpl'),'utf8');
   await write('owner.tpl',replaceOnce(shell(html,'full'),'</body>',editor+'</body>'));
+  const runtime=await require('./sheets.cjs').sheets(dest,photos);
   const {client,sw}=ownerScripts(await read('client.js'),await read('sw.js'));
-  await write('cf-client.js',client);
+  await write('cf-client.js',runtime+client);
+  let viewer=await fs.readFile(path.join(__dirname,'view.js'),'utf8');
+  viewer=replaceOnce(viewer,viewer.slice(viewer.indexOf('function image(p){'),viewer.indexOf('function options(')),
+    'function image(p){return sheetTile(p)}\n');
+  await write('view.js',runtime+viewer);
   await write('cf-sw.js',sw);
   await write('records.json',JSON.stringify(photos.map(p=>p.id)));
   await write('preview.json',JSON.stringify(rows));
-  for(const file of ['signin.tpl','signin.js','session.js','view.js','access.css','revisions.js','replace.js']){
+  for(const file of ['signin.tpl','signin.js','session.js','access.css','revisions.js','replace.js']){
     await fs.copyFile(path.join(__dirname,file),path.join(dest,file));
   }
   console.log('Prepared',rows.length,'existing previews');
