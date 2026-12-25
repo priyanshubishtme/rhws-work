@@ -13,3 +13,8 @@ function shell(html,role){
   let out=html.replace('<body>','<body data-role="'+role+'">')
     .replace('<link rel="stylesheet" href="/style.css">','$&<link rel="stylesheet" href="/access.css"><script defer src="/session.js"></script>')
     .replace(/<div class="org">.*?<\/span><\/div>/,toolbar);
+  if(preview){
+    out=out.replace('<script defer src="/zip.js"></script>','').replace('/client.js','/view.js')
+      .replace(/<a id="downloadNav".*?<\/a>/,'')
+      .replace(/<a class="primary" href="#downloads">.*?<\/a>/,'')
+      .replace(/<section id="downloads"[\s\S]*?<\/section>/,'')
