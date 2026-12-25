@@ -38,3 +38,7 @@ test('login is same-origin only and cookies are private',async()=>{
     headers:{Origin:origin,'Content-Type':'text/plain','Content-Length':String(env.PORTAL_PASSWORD.length)}}),env);
   assert.equal((await login('https://example.org')).status,403);
   const result=await login(url);
+  assert.equal(await result.text(),'full');
+  assert.match(result.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Lax/);
+  assert.equal(result.headers.get('cache-control'),'private, no-store');
+});
