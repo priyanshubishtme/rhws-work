@@ -18,3 +18,5 @@
 [data-role=preview] #rotate{right:12px}
 [data-role=preview] #note{color:var(--slate)}
 [data-role=preview] #full:not([hidden]){object-fit:contain}
+@media(max-width:700px){.accessBox{grid-column:2;grid-row:1;gap:6px}.accessBox span{padding:4px 8px;font-size:11px}.accessBox button{padding:0 9px;font-size:12px}.entry{padding:25px}}
+@media print{[data-role=preview] img{visibility:hidden}}
