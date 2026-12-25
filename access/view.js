@@ -163,3 +163,8 @@ async function init(){
     groups.get(key).photos.push(p);
   }
   sites=[...groups.values()].sort((a,b)=>a.site.localeCompare(b.site));
+  const blocks=values(photos,'block');
+  const groupsByBlock=blocks.map(b=>sites.filter(s=>s.block===b));
+  for(const [k,group]of groupsByBlock.entries()){
+    group.forEach((s,i)=>s.photos.forEach((p,j)=>{p.rank=j*sites.length*blocks.length+i*blocks.length+k}));
+  }
