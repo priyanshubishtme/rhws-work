@@ -138,3 +138,8 @@ window.addEventListener('keydown',e=>{
 });
 for(const k of ['block','site','activity','day','sort'])$(k).onchange=()=>{
   const keys=['block','site','activity','day'];
+  if(keys.includes(k))for(const name of keys.slice(keys.indexOf(k)+1))$(name).value='';
+  update();
+};
+for(const k of ['grid','list'])$(k).onclick=()=>{
+  $('photos').className=k;
