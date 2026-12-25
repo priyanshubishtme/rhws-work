@@ -13,3 +13,8 @@
 .accessBox span{border-radius:20px;padding:5px 11px;font-size:12px;background:#e9f5ed;color:#12644c;font-weight:600}
 .accessBox button{height:35px;font-size:13px;padding:0 12px}
 [data-role=preview] .accessBox span{background:var(--tint);color:var(--blue)}
+[data-role=preview] img{user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+[data-role=preview] #full{cursor:default}
+[data-role=preview] #rotate{right:12px}
+[data-role=preview] #note{color:var(--slate)}
+[data-role=preview] #full:not([hidden]){object-fit:contain}
