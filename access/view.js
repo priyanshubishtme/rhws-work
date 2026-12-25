@@ -98,3 +98,8 @@ function showSites(){
       update();location.hash='gallery';
     };
     locationCard.append(button);host.append(locationCard);
+  }
+}
+function view(i){
+  const p=rows[i];if(!p)return;
+  current=i;turns=0;
