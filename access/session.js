@@ -8,3 +8,8 @@
     out.disabled=true;
     try{
       const response=await fetch('/auth/logout',{method:'POST'});
+      if(!response.ok)throw Error();
+      channel?.postMessage('changed');refresh();
+    }catch{out.disabled=false;alert('Sign out failed. Check your connection and retry.')}
+  };
+  let last=Date.now(),renewed=last,pending=false;
