@@ -78,3 +78,8 @@ function draw(n){
     const b=node('button','secondary');b.append(icon(step===1?'chevron-right':'chevron-left'),label);
     b.disabled=page+step<0||page+step>=last;
     b.onclick=()=>{draw(page+step);scrollTo(0,0)};
+    return b;
+  }
+  if(last>1)pages.append(go('Previous',-1),node('span',null,'Page '+(page+1)+' of '+last),go('Next',1));
+}
+function showSites(){
