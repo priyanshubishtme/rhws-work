@@ -48,3 +48,8 @@ function update(){
   options('activity',values(site,'activity'),'All activities',title);
   const activity=site.filter(match('activity'));
   options('day',values(activity,'day'),'All dates',date);
+  const q=$('search').value.trim().toLowerCase();
+  const id=q.match(/^(?:rec\s*)?(\d+)$/)?.[1];
+  rows=activity.filter(match('day')).filter(p=>id?Number(p.id.slice(3))===Number(id):p.key.includes(q));
+  const oldest=(a,b)=>(a.time||'').localeCompare(b.time||'')||a.id.localeCompare(b.id);
+  const order={old:oldest,new:(a,b)=>oldest(b,a),site:(a,b)=>a.site.localeCompare(b.site)||oldest(a,b),
