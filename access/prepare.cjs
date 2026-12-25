@@ -18,3 +18,8 @@ function shell(html,role){
       .replace(/<a id="downloadNav".*?<\/a>/,'')
       .replace(/<a class="primary" href="#downloads">.*?<\/a>/,'')
       .replace(/<section id="downloads"[\s\S]*?<\/section>/,'')
+      .replace(/<button id="filtered".*?<\/button>/,'')
+      .replace(/<button id="zoom".*?<\/button>/,'')
+      .replace(/<a class="primary" id="save".*?<\/a>/,'')
+      .replace(/<aside id="job".*?<\/aside>/,'');
+    if(/download|zip\.js|client\.js/i.test(out))throw Error('Unexpected download UI');
