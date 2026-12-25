@@ -28,3 +28,8 @@ function shell(html,role){
   return out;
 }
 async function prepare(dest){
+  const read=file=>fs.readFile(path.join(dest,file),'utf8');
+  const write=(file,value)=>fs.writeFile(path.join(dest,file),value);
+  const {photos}=JSON.parse(await read('delivery.json'));
+  const rows=photos.map(project);
+  const groups=Object.groupBy(photos,p=>p.block+'/'+p.site);
