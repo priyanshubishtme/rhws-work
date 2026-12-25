@@ -13,3 +13,8 @@
 <label for="password">Project password</label>
 <div class="passbox"><input id="password" type="password" name="password" autocomplete="current-password" required maxlength="128" autofocus>
 <button type="button" id="reveal" aria-controls="password">Show</button></div>
+<button class="primary" id="enter" type="submit">Open library</button>
+<p id="status" role="alert"></p>
+</form>
+<div class="tip">Your password determines whether you can preview or download files.</div>
+</main></body></html>
