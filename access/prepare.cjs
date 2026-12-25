@@ -43,3 +43,8 @@ async function prepare(dest){
   rows.sort((a,b)=>Number(covers.has(b.id))-Number(covers.has(a.id)));
   const thumbs=new Set(await fs.readdir(path.join(dest,'thumb')));
   if(rows.some(p=>!thumbs.has(p.id+'.webp')))throw Error('Missing existing preview');
+  const html=await read('index.html');
+  await write('viewer.tpl',shell(html,'preview'));
+  await write('owner.tpl',shell(html,'full'));
+  await write('preview.json',JSON.stringify(rows));
+  for(const file of ['signin.tpl','signin.js','session.js','view.js','access.css']){
