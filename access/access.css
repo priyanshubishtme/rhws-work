@@ -20,3 +20,19 @@
 [data-role=preview] #full:not([hidden]){object-fit:contain}
 @media(max-width:700px){.accessBox{grid-column:2;grid-row:1;gap:6px}.accessBox span{padding:4px 8px;font-size:11px}.accessBox button{padding:0 9px;font-size:12px}.entry{padding:25px}}
 @media print{[data-role=preview] img{visibility:hidden}}
+#replace{margin-top:9px;flex:none}
+#editor{width:min(560px,94vw);padding:clamp(16px,4vw,26px)}
+#editTitle{font-size:21px;letter-spacing:-.035em}
+#editRecord{font-weight:550;margin-top:3px;color:var(--slate)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 12px}
+.compare figure{margin:0;min-width:0}
+.compare img,.candidate{display:grid;place-items:center;width:100%;height:clamp(105px,21dvh,215px);border-radius:9px;background:var(--bg);object-fit:contain}
+.compare figcaption,#chooseHint{font-size:12px;text-align:center;color:var(--slate);padding-top:5px}
+#photoFile{display:block;width:100%;border:1px solid var(--light);padding:8px;border-radius:8px;font-size:13px}
+#photoFile::file-selector-button{cursor:pointer;background:var(--tint);color:var(--blue);border:0;border-radius:6px;padding:8px 11px;font:inherit;font-weight:600;margin-right:10px}
+.editHelp,#editStatus{font-size:13px;margin-top:10px;color:var(--slate)}
+#editStatus{color:var(--blue);font-weight:550}
+#editStatus[data-error=true],#restore{color:#ab3423}
+.editActions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px;align-items:center}
+#restore{font-size:13px;font-weight:600;margin-right:auto}
+@media(max-width:520px){#restore{width:100%;padding:7px 0;text-align:left}.editActions button{flex-grow:1}}
