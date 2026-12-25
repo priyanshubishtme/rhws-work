@@ -18,3 +18,8 @@
     const now=Date.now();
     if(now-last>=1800000){refresh();return}
     last=now;
+    if(now-renewed<60000)return;
+    pending=true;
+    try{
+      const response=await fetch('/auth/refresh',{method:'POST'});
+      if(!response.ok||await response.text()!==document.body.dataset.role){refresh();return}
