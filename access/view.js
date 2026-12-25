@@ -63,3 +63,8 @@ function draw(n){
   page=n;
   const host=$('photos'),pages=$('pages'),start=page*limit,last=Math.ceil(rows.length/limit);
   host.replaceChildren();pages.replaceChildren();
+  if(!rows.length)host.append(node('div','empty','No matching photos. Try clearing filters.'));
+  rows.slice(start,start+limit).forEach((p,i)=>{
+    const card=node('article','card'),open=node('button','open'),frame=node('div','frame');
+    const badge=node('span','badge',p.block),body=node('div','body');
+    const foot=node('div','foot'),time=node('span','when');
