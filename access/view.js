@@ -73,3 +73,8 @@ function draw(n){
     body.append(node('h3',null,title(p.site)),node('p','activity',p.activity.replaceAll('_',' ')),foot);
     open.append(frame,badge,body);open.onclick=()=>view(start+i);
     card.append(open);host.append(card);
+  });
+  function go(label,step){
+    const b=node('button','secondary');b.append(icon(step===1?'chevron-right':'chevron-left'),label);
+    b.disabled=page+step<0||page+step>=last;
+    b.onclick=()=>{draw(page+step);scrollTo(0,0)};
