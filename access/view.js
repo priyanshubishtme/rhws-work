@@ -33,3 +33,8 @@ function image(p){
 }
 function options(id,choices,label,show=x=>x){
   const field=$(id),old=field.value;
+  field.replaceChildren(new Option(label,''));
+  for(const v of choices)field.add(new Option(show(v),v));
+  if(choices.includes(old))field.value=old;
+}
+function reset(){
