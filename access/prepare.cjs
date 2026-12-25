@@ -48,3 +48,8 @@ async function prepare(dest){
   await write('owner.tpl',shell(html,'full'));
   await write('preview.json',JSON.stringify(rows));
   for(const file of ['signin.tpl','signin.js','session.js','view.js','access.css']){
+    await fs.copyFile(path.join(__dirname,file),path.join(dest,file));
+  }
+  console.log('Prepared',rows.length,'existing previews');
+}
+if(require.main===module)prepare(path.resolve(process.env.BUILD_DIR||'dist')).catch(e=>{console.error(e);process.exitCode=1});
