@@ -83,3 +83,8 @@ function draw(n){
   if(last>1)pages.append(go('Previous',-1),node('span',null,'Page '+(page+1)+' of '+last),go('Next',1));
 }
 function showSites(){
+  const text=$('siteSearch').value.toLowerCase().trim(),block=$('siteBlock').value;
+  const list=sites.filter(s=>(!block||block===s.block)&&[s.block,s.site,title(s.site)].join(' ').toLowerCase().includes(text));
+  $('siteCount').textContent=list.length+' sites · '+count(list.reduce((n,s)=>n+s.photos.length,0))+' photos';
+  const host=$('locations');host.replaceChildren();
+  if(!list.length)host.append(node('p','empty','No matching sites'));
