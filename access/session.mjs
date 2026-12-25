@@ -8,3 +8,8 @@ export function configured(env){
   const secrets=[env.PORTAL_PASSWORD,env.PREVIEW_PASSWORD,env.SESSION_KEY];
   return secrets.every(s=>typeof s==='string'&&s.length>=16)&&new Set(secrets).size===3&&env.SESSION_KEY.length>=32;
 }
+function equal(a,b){
+  let diff=0;
+  for(let i=0;i<64;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+  return diff===0;
+}
