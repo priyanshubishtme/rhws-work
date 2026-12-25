@@ -148,3 +148,8 @@ for(const k of ['grid','list'])$(k).onclick=()=>{
 $('search').oninput=update;$('clear').onclick=()=>{reset();update()};
 $('siteSearch').oninput=showSites;$('siteBlock').onchange=showSites;
 $('retry').onclick=()=>location.reload();
+window.onhashchange=route;
+async function init(){
+  const response=await fetch('/preview.json');
+  if(response.status===401||response.status===403){location.replace('/');return}
+  if(!response.ok)throw Error('Unavailable');
