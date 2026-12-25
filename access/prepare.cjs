@@ -6,6 +6,20 @@ function project({id,block,site,activity,time}){
   if(!/^REC\d+$/.test(id))throw Error('Invalid preview ID');
   return {id,block,site,activity,time};
 }
+function replaceOnce(source,match,value){
+  if(source.split(match).length!==2)throw Error('Unexpected delivery template at '+match);
+  return source.replace(match,value);
+}
+function ownerScripts(client,sw){
+  client=replaceOnce(client,"img.src='/thumb/'+p.id+'.webp';",
+    "img.src='/thumb/'+(p.revision?p.asset:p.id+'.webp');");
+  client=replaceOnce(client,"photos=catalog.photos;","await RWChanges.apply(catalog);photos=catalog.photos;");
+  client=replaceOnce(client,"RWZip.plan(await loadJSON('/layout.json'),rows)",
+    "RWChanges.plan(await loadJSON('/layout.json'),await RWChanges.selection(rows))");
+  sw=replaceOnce(sw,"importScripts('/zip.js');","importScripts('/zip.js','/revisions.js');");
+  sw=replaceOnce(sw,"RWZip.plan(index,photos)","RWChanges.plan(index,await RWChanges.selection(photos))");
+  return {client,sw};
+}
 function shell(html,role){
   const preview=role==='preview';
   const toolbar='<div class="accessBox"><span>'+(preview?'Preview only':'Full access')+
@@ -23,6 +37,9 @@ function shell(html,role){
       .replace(/<a class="primary" id="save".*?<\/a>/,'')
       .replace(/<aside id="job".*?<\/aside>/,'');
     if(/download|zip\.js|client\.js/i.test(out))throw Error('Unexpected download UI');
+  }else{
+    out=replaceOnce(out,'<script defer src="/client.js"></script>',
+      '<script defer src="/revisions.js"></script>$&<script defer src="/replace.js"></script>');
   }
   if(!out.includes('id="signout"')||!out.includes('session.js'))throw Error('Missing access controls');
   return out;
@@ -45,12 +62,17 @@ async function prepare(dest){
   if(rows.some(p=>!thumbs.has(p.id+'.webp')))throw Error('Missing existing preview');
   const html=await read('index.html');
   await write('viewer.tpl',shell(html,'preview'));
-  await write('owner.tpl',shell(html,'full'));
+  const editor=await fs.readFile(path.join(__dirname,'editor.tpl'),'utf8');
+  await write('owner.tpl',replaceOnce(shell(html,'full'),'</body>',editor+'</body>'));
+  const {client,sw}=ownerScripts(await read('client.js'),await read('sw.js'));
+  await write('cf-client.js',client);
+  await write('cf-sw.js',sw);
+  await write('records.json',JSON.stringify(photos.map(p=>p.id)));
   await write('preview.json',JSON.stringify(rows));
-  for(const file of ['signin.tpl','signin.js','session.js','view.js','access.css']){
+  for(const file of ['signin.tpl','signin.js','session.js','view.js','access.css','revisions.js','replace.js']){
     await fs.copyFile(path.join(__dirname,file),path.join(dest,file));
   }
   console.log('Prepared',rows.length,'existing previews');
 }
 if(require.main===module)prepare(path.resolve(process.env.BUILD_DIR||'dist')).catch(e=>{console.error(e);process.exitCode=1});
-module.exports={project,shell,prepare};
+module.exports={project,shell,prepare,ownerScripts};
