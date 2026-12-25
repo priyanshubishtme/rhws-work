@@ -38,3 +38,8 @@ async function prepare(dest){
     let cover=list.find(p=>p.width>p.height&&p.activity===list[0].activity);
     if(!cover&&list[0].activity==='Post Survey'&&list[0].width<list[0].height)
       cover=list.find(p=>p.activity==='Shaft Cleaning');
+    if(cover)covers.add(cover.id);
+  }
+  rows.sort((a,b)=>Number(covers.has(b.id))-Number(covers.has(a.id)));
+  const thumbs=new Set(await fs.readdir(path.join(dest,'thumb')));
+  if(rows.some(p=>!thumbs.has(p.id+'.webp')))throw Error('Missing existing preview');
