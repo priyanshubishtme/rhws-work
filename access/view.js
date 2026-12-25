@@ -88,3 +88,8 @@ function showSites(){
   $('siteCount').textContent=list.length+' sites · '+count(list.reduce((n,s)=>n+s.photos.length,0))+' photos';
   const host=$('locations');host.replaceChildren();
   if(!list.length)host.append(node('p','empty','No matching sites'));
+  for(const s of list){
+    const locationCard=node('article','location'),button=node('button','browse'),text=node('div');
+    text.append(node('h3',null,title(s.site)),node('p','muted',s.block+' · '+s.photos.length+' photos'));
+    button.append(image(s.photos[0]),text);
+    button.onclick=()=>{
