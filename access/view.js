@@ -143,3 +143,8 @@ for(const k of ['block','site','activity','day','sort'])$(k).onchange=()=>{
 };
 for(const k of ['grid','list'])$(k).onclick=()=>{
   $('photos').className=k;
+  for(const id of ['grid','list'])$(id).setAttribute('aria-pressed',String(id===k));
+};
+$('search').oninput=update;$('clear').onclick=()=>{reset();update()};
+$('siteSearch').oninput=showSites;$('siteBlock').onchange=showSites;
+$('retry').onclick=()=>location.reload();
