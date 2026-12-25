@@ -13,3 +13,8 @@ test('only full sessions allow originals, layout, report and ZIP code',async()=>
   const {allowed}=await import('../access/policy.mjs');
   for(const path of ['/media/REC42.jpg','/layout.json','/delivery.json','/report.xlsx','/zip.js','/sw.js']){
     assert.ok(allowed('full',path));
+    assert.ok(!allowed('preview',path)&&!allowed(null,path));
+  }
+  assert.ok(allowed('preview','/thumb/REC42.webp'));
+  assert.ok(!allowed(null,'/thumb/REC42.webp'));
+  assert.ok(!allowed('preview','/new-data.json'));
