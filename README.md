@@ -40,6 +40,14 @@ The public homepage shows the password form. Confirm signed-out file requests re
 
 Connect the main branch as a static site with build command `npm ci --include=dev && node render/build.js` and publish directory `render-dist`. Set LIBRARY_URL to the HTTPS workers.dev URL. Set the matching FRONTEND_ORIGIN on the Worker. The Render build contains only the interface. The browser sends credentials directly to the fixed Worker origin over HTTPS. Credentials live in memory until the page closes or reloads. Use a regular browser with service workers enabled. The sign-in page also links to the direct Cloudflare library.
 
+## Photo replacements on Cloudflare
+
+Open a photo with full access, select **Replace photo**, compare the two images and choose **Save replacement**. Any full-password holder can do this. Reload other open tabs to see the latest version. Preview users can view the smaller image only. **Restore original** discards the current replacement and shows the delivered photo again.
+
+The worker stores only the active replacement and a small preview in a SQLite Durable Object. Uploads are limited to 8 MiB each with an 800 MiB aggregate guard for active files and their previews. The record ID and archive path stay fixed. JPEG bytes, including the uploaded file's own EXIF, are kept. PNG and WebP uploads are converted to JPEG in the browser and lose embedded metadata. The Excel history, offline archives and Render portal remain snapshots of the original delivery. Download the updated ZIP for a local backup.
+
+Keep the worker name, migrations and Durable Object binding across deployments. Run the Cloudflare preparation step after changes to the owner scripts. Use a fresh store if reusing record IDs for a different project.
+
 ## Downloads
 
 Each full photo is stored once alongside a small preview. The browser verifies each full image with SHA-256 and streams the selected ZIP in the original order. Original paths, EXIF and archive timestamps are retained. The combined download contains block folders. Keep the tab open and use a current desktop browser for large downloads. A full download requests one file per photo and counts toward Worker request limits. Keep the source ZIPs as an offline backup. The repository contains no client data.
