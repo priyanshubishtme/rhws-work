@@ -18,3 +18,8 @@ const title=s=>s.replace(/_/g,' ').replace(/\s+/g,' ').replace(/\s*,\s*/g,', ').
 const date=t=>t?new Date(t.slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No date';
 const values=(rows,key)=>[...new Set(rows.map(p=>p[key]).filter(Boolean))].sort();
 const count=n=>n.toLocaleString('en-US');
+const src=p=>'/thumb/'+p.id+'.webp';
+let photos=[],sites=[],rows=[],page=0,current=0,turns=0;
+const limit=24;
+
+for(const action of ['contextmenu','dragstart']){
