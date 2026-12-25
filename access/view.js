@@ -128,3 +128,8 @@ $('rotate').onclick=()=>{turns=(turns+1)%4;$('full').className='r'+turns};
 $('prev').onclick=()=>view(current-1);$('next').onclick=()=>view(current+1);
 $('retryFull').onclick=()=>view(current);$('close').onclick=()=>$('detail').close();
 $('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};
+window.addEventListener('keydown',e=>{
+  if($('detail').open){
+    if(e.key==='ArrowLeft')view(current-1);
+    if(e.key==='ArrowRight')view(current+1);
+  }else if(e.key==='/'&&!['INPUT','SELECT'].includes(e.target.tagName)){
