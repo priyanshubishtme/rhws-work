@@ -18,3 +18,8 @@ test('only full sessions allow originals, layout, report and ZIP code',async()=>
   assert.ok(allowed('preview','/thumb/REC42.webp'));
   assert.ok(!allowed(null,'/thumb/REC42.webp'));
   assert.ok(!allowed('preview','/new-data.json'));
+});
+test('role signatures bind access level, password and expiry',async()=>{
+  const {identify,readRole,issue,configured}=await import('../access/session.mjs');
+  assert.equal(await identify(env.PREVIEW_PASSWORD,env),'preview');
+  assert.equal(await identify(env.PORTAL_PASSWORD,env),'full');
