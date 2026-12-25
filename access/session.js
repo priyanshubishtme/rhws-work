@@ -28,3 +28,8 @@
     finally{pending=false}
   }
   for(const type of ['pointerdown','keydown','scroll'])window.addEventListener(type,active,{passive:true});
+  window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
+  setInterval(()=>{
+    if(document.querySelector('#job:not([hidden]) progress:not([hidden])'))active();
+    else if(Date.now()-last>=1800000)refresh();
+  },15000);
