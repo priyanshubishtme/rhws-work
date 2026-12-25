@@ -23,3 +23,8 @@ async function key(env,role){
     {name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
 }
 const attributes='; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=';
+export const clearCookie=name+'='+attributes+'0';
+export async function issue(env,role,now=Date.now()){
+  const payload=role+'.'+(now+ttl*1000)+'.'+crypto.randomUUID();
+  const signature=await crypto.subtle.sign('HMAC',await key(env,role),enc.encode(payload));
+  return name+'='+payload+'.'+hex(signature)+attributes+ttl;
