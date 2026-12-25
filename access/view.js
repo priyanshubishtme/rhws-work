@@ -103,3 +103,8 @@ function showSites(){
 function view(i){
   const p=rows[i];if(!p)return;
   current=i;turns=0;
+  $('siteName').textContent=title(p.site);$('record').textContent=p.id;$('work').textContent=p.activity;
+  const fields=$('fields');fields.replaceChildren();
+  for(const [k,v]of [['Block',p.block],['Register date',date(p.time)],['Register time',p.time?.slice(11)]]){
+    if(v)fields.append(node('dt',null,k),node('dd',null,v));
+  }
