@@ -108,3 +108,8 @@ function view(i){
   for(const [k,v]of [['Block',p.block],['Register date',date(p.time)],['Register time',p.time?.slice(11)]]){
     if(v)fields.append(node('dt',null,k),node('dd',null,v));
   }
+  $('note').textContent='Preview only · Original files require full access.';$('note').hidden=false;
+  $('prev').disabled=i===0;$('next').disabled=i===rows.length-1;
+  const img=$('full');img.hidden=false;img.className='';img.draggable=false;
+  img.alt=title(p.site);$('retryFull').hidden=true;
+  img.onerror=()=>{img.hidden=true;$('retryFull').hidden=false};
