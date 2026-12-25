@@ -33,3 +33,8 @@ async function prepare(dest){
   const {photos}=JSON.parse(await read('delivery.json'));
   const rows=photos.map(project);
   const groups=Object.groupBy(photos,p=>p.block+'/'+p.site);
+  const covers=new Set();
+  for(const list of Object.values(groups)){
+    let cover=list.find(p=>p.width>p.height&&p.activity===list[0].activity);
+    if(!cover&&list[0].activity==='Post Survey'&&list[0].width<list[0].height)
+      cover=list.find(p=>p.activity==='Shaft Cleaning');
