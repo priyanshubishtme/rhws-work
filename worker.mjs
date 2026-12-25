@@ -54,7 +54,7 @@ async function edit(request,env,url){
   const id=/^\/replace\/(REC\d{1,10})$/.exec(url.pathname)?.[1];
   if(!id)return send(404);
   const revision=request.headers.get('X-Revision');
-  if(!revision||! /^(base|[a-f0-9-]{36})$/.test(revision))return send(428);
+  if(!revision||!/^(base|[a-f0-9-]{36})$/.test(revision))return send(428);
   const options={method:request.method,headers:{'X-Revision':revision}};
   if(request.method==='PUT'){
     const size=Number(request.headers.get('X-Photo-Size'));
