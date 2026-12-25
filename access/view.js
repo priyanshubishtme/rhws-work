@@ -38,3 +38,8 @@ function options(id,choices,label,show=x=>x){
   if(choices.includes(old))field.value=old;
 }
 function reset(){
+  for(const id of ['block','site','activity','day','search'])$(id).value='';
+}
+function update(){
+  const match=k=>p=>!$(k).value||p[k]===$(k).value;
+  const block=photos.filter(match('block'));
