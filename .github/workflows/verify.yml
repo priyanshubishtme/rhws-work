@@ -1,0 +1,49 @@
+name: Verify changes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Generate synthetic delivery without private files
+        run: |
+          mkdir fixture
+          node <<'NODE'
+          const sharp = require('sharp');
+          sharp({ create: { width: 64, height: 64, channels: 3, background: 'blue' } })
+            .jpeg().toFile('fixture/sample.jpg').catch(error => { throw error });
+          NODE
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          folder = Path('fixture')
+          for i in range(1, 5):
+              with ZipFile(folder / f'Block{i}.zip', 'w') as archive:
+                  archive.write(folder / 'sample.jpg', f'Block{i}/Site/Activity/REC{i}.jpg')
+          # The delivery pipeline copies the report as opaque bytes.
+          (folder / 'RWHS Delivery History.xlsx').write_bytes(b'Synthetic report for checksum verification')
+          PY
+      - run: npm run prepare:delivery -- fixture
+      - run: npm run build
+      - run: node verify.js
