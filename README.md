@@ -2,6 +2,10 @@
 
 A read-only gallery with block, site, date, activity and record filters. The same collection supports one-photo downloads, site or block ZIPs, an all-photos ZIP and a delivery workbook. The viewer can rotate and zoom without changing any delivered file.
 
+**Where to start**
+
+Start with a synthetic photo collection and filter by site and date. Review access permissions and location metadata before sharing a gallery. Never commit private delivery archives or access credentials.
+
 ## Prepare a private delivery
 
 Use Node 22.13 or newer. Run these commands in PowerShell. Keep the four block archives and RWHS Delivery History.xlsx together outside the repository. The input must consist of ordinary stored ZIP entries, with one block per archive and paths like Block/Site/Activity/REC123.jpg. A private data/catalog.json file can provide an array named photos containing path, checksum, site, activity, time, edits, changed and note fields. The generated index uses the ZIP path and leaves missing register dates blank if that catalog is absent.
@@ -52,3 +56,6 @@ Keep the worker name, migrations and Durable Object binding across deployments. 
 
 Each full photo is stored once alongside a small preview. The browser verifies each full image with SHA-256 and streams the selected ZIP in the original order. Original paths, EXIF and archive timestamps are retained. The combined download contains block folders. Keep the tab open and use a current desktop browser for large downloads. A full download requests one file per photo and counts toward Worker request limits. Keep the source ZIPs as an offline backup. The repository contains no client data.
 
+## Code reuse
+
+The [MIT license](LICENSE) applies to original source code contributed by Priyanshu Bisht and participating collaborators who authorized this license. This grant excludes third-party code, artwork, media, fonts, model weights, datasets, personal documents and branding. Existing notices and attribution requirements remain in effect.
